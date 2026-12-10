@@ -451,6 +451,7 @@ function mountViewer(panel, url, defaultView, translate, t, parserModule, mapMod
       const wide = button(t("open_wider"), widen);
       wide.classList.replace("btn-default", "btn-flat");
       wide.classList.add("openehr-artefact__open-wide");
+      wide.setAttribute("aria-haspopup", "dialog");
       wide.dataset.focus = "wide";
       tools.append(wide);
     }

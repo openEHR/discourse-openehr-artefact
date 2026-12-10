@@ -71,8 +71,16 @@
   --modal-min-width: 0;
   --modal-max-height: 90dvh;
 
-  .d-modal__container { inline-size: var(--modal-width); }
-  .d-modal__body { padding: var(--space-2) var(--space-4); }
+  .d-modal__container {
+    inline-size: var(--modal-width);
+    block-size: var(--modal-max-height);
+  }
+
+  .d-modal__body {
+    flex: 1;
+    padding: var(--space-2) var(--space-4);
+    scrollbar-gutter: stable;
+  }
   .openehr-artefact { margin-block: 0; border: 0; padding: var(--space-1); }
   .openehr-artefact__open-wide { display: none; }
 
