@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: 2026 openEHR contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import { withPluginApi } from "discourse/lib/plugin-api";
+import { iconElement } from "discourse/lib/icon-library";
+import { i18n } from "discourse-i18n";
+import ArtefactPicker from "../components/artefact-picker";
+import { decorateArtefacts } from "../lib/viewer";
+
+export default {
+  name: "open-ehr-artefact",
+
+  initialize(container) {
+    const parserModule = () => import(settings.theme_uploads_local.ehrtslib_core);
+    const mapModule = () => import(settings.theme_uploads_local.markmap);
+    withPluginApi((api) => {
+      api.addComposerToolbarPopupMenuOption({
+        label: themePrefix("toolbar"),
+        icon: "file",
+        action(toolbarEvent) {
+          container.lookup("service:modal").show(ArtefactPicker, { model: { toolbarEvent } });
+        },
+      });
+      api.decorateCookedElement(
+        (cooked) => decorateArtefacts(
+          cooked,
+          (key, options) => i18n(themePrefix(key), options),
+          parserModule,
+          () => iconElement("up-right-from-square"),
+          mapModule
+        ),
+        { id: "openehr-artefact" }
+      );
+    });
+  },
+};

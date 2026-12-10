@@ -1,0 +1,31 @@
+version = 1
+
+[[annotations]]
+path = ["**/*.md"]
+SPDX-FileCopyrightText = "2026 openEHR contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["docs/img/artefact-tree.png"]
+SPDX-FileCopyrightText = "2026 openEHR contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["about.json", ".editorconfig", ".gitattributes", ".gitignore", "REUSE.toml", "LICENSE", "package.json", "package-lock.json"]
+SPDX-FileCopyrightText = "2026 openEHR contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["assets/markmap.js", "vendor-licenses/markmap-notices.txt", "vendor-licenses/d3-flextree-LICENSE"]
+SPDX-FileCopyrightText = "Markmap, D3 and d3-flextree contributors (see vendor-licenses/)"
+SPDX-License-Identifier = "MIT AND ISC AND BSD-3-Clause AND Apache-2.0 AND WTFPL"
+
+[[annotations]]
+path = ["javascripts/discourse/vendor/explorer/*.js"]
+SPDX-FileCopyrightText = "2026 freshEHR and openEHR Project Explorer contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["assets/ehrtslib-core-0.21.0.js", "vendor-licenses/ehrtslib-LICENSE"]
+SPDX-FileCopyrightText = "ehrtslib contributors"
+SPDX-License-Identifier = "Apache-2.0"

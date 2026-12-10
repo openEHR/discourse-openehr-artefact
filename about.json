@@ -1,0 +1,11 @@
+{
+  "name": "openEHR Artefact",
+  "component": true,
+  "about_url": "https://github.com/openEHR/discourse-openehr-artefact",
+  "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+  "minimum_discourse_version": "2026.5.0",
+  "assets": {
+    "ehrtslib_core": "assets/ehrtslib-core-0.21.0.js",
+    "markmap": "assets/markmap.js"
+  }
+}

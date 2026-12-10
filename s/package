@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 openEHR contributors
+# SPDX-License-Identifier: Apache-2.0
+set -euo pipefail
+output=${1:?Usage: s/package /absolute/path/to/component.zip}
+case $output in /*.zip) ;; *) echo 'Use an absolute .zip path.' >&2; exit 2;; esac
+if [[ -e $output ]]; then
+  echo "Refusing to update an existing archive: $output" >&2
+  exit 2
+fi
+cd "$(dirname "$0")/.."
+exec zip -q -r "$output" about.json assets common javascripts locales LICENSE LICENSES NOTICE.md vendor-licenses

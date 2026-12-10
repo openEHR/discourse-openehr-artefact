@@ -1,0 +1,9 @@
+{
+  "name": "discourse-openehr-artefact",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "markmap-view": "0.18.13"
+  }
+}

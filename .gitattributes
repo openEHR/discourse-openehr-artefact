@@ -1,0 +1,7 @@
+# The byte-for-byte upstream bundle contains trailing spaces inside template literals.
+/assets/ehrtslib-core-0.21.0.js -whitespace
+# Preserve the upstream and SPDX licence texts exactly.
+/LICENSE -whitespace
+/LICENSES/*.txt -whitespace
+/vendor-licenses/* -whitespace
+/assets/markmap.js -whitespace

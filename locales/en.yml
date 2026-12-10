@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: 2026 openEHR contributors
+# SPDX-License-Identifier: Apache-2.0
+en:
+  toolbar: Insert openEHR artefact
+  views:
+    tree: Tree
+    mindmap: Mind map
+    source: Source
+  picker:
+    title: Insert openEHR artefact
+    url: Public artefact file URL
+    url_error: Enter a file link from GitHub, GitLab, or Codeberg.
+    initial_view: Initial view
+    browse: Find a file in a public repository
+    host: Source host
+    search: Find repositories
+    ckm: Browse CKM mirror
+    back: Back to repositories
+    loading: Reading the source host…
+    partial: Some repository results are unavailable. Try again later or paste a file link.
+    files_error: Could not list files. The host may be rate-limiting requests. Try again or paste a file link.
+    filter_files: Filter artefact files by filename or path
+    filter_repos: Filter repositories
+    empty: No matches.
+    more: Showing the first 60 matches. Refine the filter to narrow the list.
+    insert: Insert artefact
+  reader:
+    load: Load artefact
+    loading: Loading artefact from its source…
+    retry: Retry loading artefact
+    error: This artefact could not be loaded or parsed. Check that the source is public, supported and reachable, then try again.
+    invalid: This wrap needs one supported public artefact file link.
+    language: Artefact language
+    source_file: Source file
+    technical: Technical paths and codes
+    collapse: Collapse
+    expand: Expand
+    item: Data item
+    description: Description
+    values: Allowed values
+    includes: Allowed archetypes
+    excludes: Excluded archetypes
+    missing: Not found
+    hidden: Hidden on form
+    slot: Slot
+    cluster: Cluster
+    comment: Comment
+    archetype_name: Archetype name
+    more_values:
+      one: Show %{count} more value
+      other: Show %{count} more values
+    notes: Parser notes and missing dependencies
+    zoom_in: Zoom in
+    zoom_out: Zoom out
+    fit_map: Fit map
+    map_details: Map details
+    map_occurrences: Occurrences
+    map_types: Data types
+    map_archetype_ids: Archetype IDs
+    map_values: Allowed values
+    map_label: Artefact mind map. Use Tree for a text alternative.
+    map_loading: Drawing the mind map…
+    map_error: Could not draw the mind map. Try switching to Tree and back.
+    map_limited: This model is too large to show in full here. Use Source to see the original file.
+    copy_markdown: Copy Markdown
+    download_svg: Download SVG
+    download_files: Download files (.zip)
+    preparing_files: Preparing archive…
+    download_failed: Could not prepare the download.
+    copy_source: Copy source
+    open_file: Open on source host
+    wrap_lines: Wrap lines
+    copied: Copied to clipboard.
+    copy_failed: Could not copy to the clipboard.
+    map_branch: Expand or collapse %{label}
+    limited: Only the first %{count} visible nodes are shown. Collapse branches to see more.
+    new_tab: opens in a new tab
+    about: About this artefact
+    author: Author
+    purpose: Purpose
+    use: Use
+    misuse: Misuse
+    keywords: Keywords
+    references: References
+    copyright: Copyright
+    licence: Licence
