@@ -18,8 +18,8 @@ export function button(label, onClick) {
 }
 
 // Keys refer to positions in the parsed tree, not to potentially repeated node IDs.
-export function visibleNodes(tree, folded, limit, includeRoot = true, childrenOf = (node) => node.children ?? []) {
-  const stack = [{ node: tree, key: "0", depth: 0, parent: null }];
+export function visibleNodes(tree, folded, limit, includeRoot = true, childrenOf = (node) => node.children ?? [], startKey = "0") {
+  const stack = [{ node: tree, key: startKey, depth: 0, parent: null }];
   const rows = [];
   while (stack.length && rows.length < limit) {
     const row = stack.pop();

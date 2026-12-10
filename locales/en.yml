@@ -24,8 +24,13 @@ en:
     empty: No matches.
     more: Showing the first 60 matches. Refine the filter to narrow the list.
     insert: Insert artefact
+    pin: Pin to this revision
+    pinned: Pinned to a commit.
+    pinning: Looking up the commit…
+    pin_error: Could not find the commit. Try again, paste a commit link, or insert the original link.
   reader:
     load: Load artefact
+    load_linked: Load linked node
     loading: Loading artefact from its source…
     retry: Retry loading artefact
     error: This artefact could not be loaded or parsed. Check that the source is public, supported and reachable, then try again.
@@ -49,7 +54,27 @@ en:
     more_values:
       one: Show %{count} more value
       other: Show %{count} more values
-    notes: Parser notes and missing dependencies
+    details: Diagnostic details
+    missing_dependencies:
+      one: One dependency could not be loaded. Some details may be missing.
+      other: "%{count} dependencies could not be loaded. Some details may be missing."
+    export: Export
+    open_wider: Open wider
+    find: Find in artefact
+    find_placeholder: Name, node ID or path
+    close_find: Close search
+    find_empty: No matching nodes.
+    find_more: Showing the first 12 matches. Refine the search for more specific results.
+    find_count:
+      one: One matching node
+      other: "%{count} matching nodes"
+    find_limited: Search covers the first 20,000 nodes of this artefact.
+    link: Link
+    copy_node_link: Copy link to %{label}
+    link_copied: Node link copied.
+    node_not_found: This node is not available in the loaded artefact. The Tree is shown instead.
+    showing_branch: Showing the branch containing the selected node.
+    show_full_tree: Show full tree
     zoom_in: Zoom in
     zoom_out: Zoom out
     fit_map: Fit map
