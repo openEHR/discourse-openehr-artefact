@@ -6,6 +6,7 @@ import { downloadBlob, fileName } from "./download.js";
 import { button, element } from "./view-dom.js";
 
 const NODE_LIMIT = 400;
+let tooltipId = 0;
 
 function exportSvg(svg, markmap, name) {
   const { x1, y1, x2, y2 } = markmap.state.rect;
@@ -85,32 +86,63 @@ export function renderMindMap(tree, meta, state, t, loadModule) {
   const controls = element("div", "openehr-artefact__controls",
     button(t("fit_map"), fit),
     button(t("zoom_out"), () => zoom(0.8)),
-    button(t("zoom_in"), () => zoom(1.25)),
-    button(t("copy_markdown"), async () => {
-      try {
-        await navigator.clipboard.writeText(toMarkdown(tree, meta));
-        status.textContent = t("copied");
-      } catch {
-        status.textContent = t("copy_failed");
-      }
-    })
+    button(t("zoom_in"), () => zoom(1.25))
   );
+  const copy = button(t("copy_markdown"), async () => {
+    try {
+      await navigator.clipboard.writeText(toMarkdown(tree, meta));
+      status.textContent = t("copied");
+    } catch {
+      status.textContent = t("copy_failed");
+    }
+  });
   const download = button(t("download_svg"), () => exportSvg(svg, markmap, meta?.archetypeId ?? tree.label));
   download.disabled = true;
-  controls.append(download);
   const switches = element("div", "openehr-artefact__controls");
   const limited = element("p", null, t("map_limited"));
   limited.hidden = true;
   const tip = element("p", "openehr-artefact__map-tip");
+  tip.id = `openehr-map-tip-${++tooltipId}`;
+  tip.setAttribute("role", "tooltip");
   tip.hidden = true;
+  map.append(tip);
+  let tipOwner;
+  let described;
+  let hideTimer;
+  const events = new AbortController();
 
-  function showTip(target) {
-    const text = target?.closest?.("[data-desc]")?.getAttribute("data-desc");
-    tip.textContent = text ?? "";
-    tip.hidden = !text;
+  function hideTip() {
+    clearTimeout(hideTimer);
+    tip.hidden = true;
+    tipOwner = null;
+    described?.removeAttribute("aria-describedby");
+    described = null;
+  }
+
+  function showTip(owner, pointer, focusTarget) {
+    const text = owner?.getAttribute("data-desc");
+    if (!text?.trim()) { return; }
+    clearTimeout(hideTimer);
+    if (tipOwner === owner && !tip.hidden && !focusTarget) { return; }
+    described?.removeAttribute("aria-describedby");
+    described = focusTarget;
+    described?.setAttribute("aria-describedby", tip.id);
+    tipOwner = owner;
+    tip.textContent = text;
+    tip.hidden = false;
+    const viewport = map.getBoundingClientRect();
+    const rect = owner.getBoundingClientRect();
+    const x = (pointer?.clientX ?? rect.left + rect.width / 2) - viewport.left;
+    const y = (pointer?.clientY ?? rect.bottom) - viewport.top;
+    const gap = 8;
+    const left = x + tip.offsetWidth + gap > map.clientWidth ? x - tip.offsetWidth - gap : x + gap;
+    const top = y + tip.offsetHeight + gap > map.clientHeight ? y - tip.offsetHeight - gap : y + gap;
+    tip.style.left = `${Math.max(gap, Math.min(left, map.clientWidth - tip.offsetWidth - gap))}px`;
+    tip.style.top = `${Math.max(gap, Math.min(top, map.clientHeight - tip.offsetHeight - gap))}px`;
   }
 
   function labelBranches() {
+    for (const label of svg.querySelectorAll("[data-desc]")) { label.setAttribute("tabindex", "0"); }
     for (const group of svg.querySelectorAll(".markmap-node")) {
       const circle = group.querySelector(":scope > circle");
       if (!circle) { continue; }
@@ -123,6 +155,7 @@ export function renderMindMap(tree, meta, state, t, loadModule) {
 
   async function update() {
     if (!markmap) { return; }
+    hideTip();
     const request = ++revision;
     const options = state.mapOptions;
     const { data, limited: wasLimited } = mapData(tree, {
@@ -154,10 +187,34 @@ export function renderMindMap(tree, meta, state, t, loadModule) {
   for (const event of ["mousedown", "touchstart", "wheel"]) {
     svg.addEventListener(event, (e) => { if (event !== "wheel" || e.ctrlKey) { refit = false; } }, { passive: true, capture: true });
   }
-  svg.addEventListener("pointerover", (event) => showTip(event.target));
-  svg.addEventListener("pointerleave", () => showTip());
-  svg.addEventListener("focusin", (event) => showTip(event.target.closest(".markmap-node")?.querySelector(".mm-label")));
-  svg.addEventListener("focusout", () => showTip());
+  map.addEventListener("pointerover", (event) => {
+    if (tip.contains(event.target)) { clearTimeout(hideTimer); return; }
+    const label = event.target.closest("[data-desc]");
+    if (label && !event.buttons) { showTip(label, event); }
+    else if (!described && !tip.hidden) {
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hideTip, 180);
+    }
+  });
+  map.addEventListener("pointerleave", () => { if (!described) { hideTip(); } });
+  svg.addEventListener("pointerdown", hideTip);
+  svg.addEventListener("wheel", hideTip, { passive: true });
+  svg.addEventListener("focusin", async (event) => {
+    const target = event.target;
+    const group = target.closest(".markmap-node");
+    const label = target.closest("[data-desc]") ?? group?.querySelector(".mm-label[data-desc]");
+    if (!label) { return; }
+    if (group?.__data__) { await markmap?.ensureVisible(group.__data__); }
+    if (active && document.activeElement === target) { showTip(label, null, target); }
+  });
+  svg.addEventListener("focusout", hideTip);
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !tip.hidden && (svg.contains(document.activeElement) || map.matches(":hover"))) {
+      event.preventDefault();
+      event.stopPropagation();
+      hideTip();
+    }
+  }, { capture: true, signal: events.signal });
   svg.addEventListener("click", () => requestAnimationFrame(() => { if (active) { labelBranches(); } }));
   svg.addEventListener("keydown", (event) => {
     if (["Enter", " "].includes(event.key) && event.target.matches("circle[role=button]")) {
@@ -165,9 +222,10 @@ export function renderMindMap(tree, meta, state, t, loadModule) {
       event.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     }
   });
-  const body = element("div", null, controls, details, map, tip, limited);
+  const body = element("div", null, controls, details, map, limited);
   return {
     body,
+    actions: [copy, download],
     async mount() {
       status.textContent = t("map_loading");
       try {
@@ -189,6 +247,8 @@ export function renderMindMap(tree, meta, state, t, loadModule) {
     },
     destroy() {
       active = false;
+      events.abort();
+      hideTip();
       observer?.disconnect();
       markmap?.destroy();
     },

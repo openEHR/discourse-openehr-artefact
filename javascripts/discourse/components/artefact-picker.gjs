@@ -10,6 +10,7 @@ import { on } from "@ember/modifier";
 import { fn } from "@ember/helper";
 import { browseRepository, searchRepositories } from "../lib/catalogue";
 import { buildWrap, CKM, sourceFromUrl, VIEWS } from "../lib/source";
+import { isPinned, pinRevision } from "../lib/revisions";
 
 export default class ArtefactPicker extends Component {
   @tracked url = "";
@@ -22,15 +23,26 @@ export default class ArtefactPicker extends Component {
   @tracked loading = false;
   @tracked error = "";
   @tracked hasResults = false;
+  @tracked pinning = false;
+  @tracked pinError = false;
   request = 0;
   controller = null;
+  pinController = null;
 
   get validSource() {
     return sourceFromUrl(this.url);
   }
 
   get cannotInsert() {
-    return !this.validSource;
+    return !this.validSource || this.pinning;
+  }
+
+  get pinned() {
+    return isPinned(this.validSource);
+  }
+
+  get cannotPin() {
+    return !this.validSource || this.pinning;
   }
 
   get matches() {
@@ -68,7 +80,34 @@ export default class ArtefactPicker extends Component {
   }
 
   @action changeUrl(event) {
-    this.url = event.target.value;
+    this.setUrl(event.target.value);
+  }
+
+  setUrl(url) {
+    this.pinController?.abort();
+    this.pinController = null;
+    this.pinning = false;
+    this.pinError = false;
+    this.url = url;
+  }
+
+  @action async pin() {
+    if (this.cannotPin || this.pinned) { return; }
+    const controller = new AbortController();
+    this.pinController = controller;
+    this.pinning = true;
+    this.pinError = false;
+    try {
+      const url = await pinRevision(this.url, controller.signal);
+      if (this.pinController === controller) { this.url = url; }
+    } catch {
+      if (this.pinController === controller) { this.pinError = true; }
+    } finally {
+      if (this.pinController === controller) {
+        this.pinController = null;
+        this.pinning = false;
+      }
+    }
   }
 
   clearResults() {
@@ -141,11 +180,12 @@ export default class ArtefactPicker extends Component {
   }
 
   @action selectFile(file) {
-    this.url = file.url;
+    this.setUrl(file.url);
   }
 
   @action insert(event) {
     event?.preventDefault();
+    if (this.cannotInsert) { return; }
     const wrap = buildWrap(this.url, this.view);
     if (wrap) {
       this.args.model.toolbarEvent.addText(wrap);
@@ -157,6 +197,8 @@ export default class ArtefactPicker extends Component {
     super.willDestroy();
     this.request++;
     this.controller?.abort();
+    this.pinController?.abort();
+    this.pinController = null;
   }
 
   <template>
@@ -181,6 +223,14 @@ export default class ArtefactPicker extends Component {
                 {{/each}}
               </select>
             </label>
+            {{#if this.validSource}}
+              {{#unless this.pinned}}
+                <button type="button" class="btn btn-default" disabled={{this.cannotPin}} {{on "click" this.pin}}>{{i18n (themePrefix "picker.pin")}}</button>
+              {{/unless}}
+              <span class="openehr-picker__pin-status" role="status">
+                {{#if this.pinned}}{{i18n (themePrefix "picker.pinned")}}{{else if this.pinning}}{{i18n (themePrefix "picker.pinning")}}{{else if this.pinError}}{{i18n (themePrefix "picker.pin_error")}}{{/if}}
+              </span>
+            {{/if}}
           </div>
         </form>
 

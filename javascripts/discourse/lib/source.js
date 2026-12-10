@@ -99,7 +99,7 @@ export function sourceFromUrl(input) {
     }
     url.hash = "";
     url.search = "";
-    return { host, owner, repo, ref, path, fetchUrl, viewUrl: url.href };
+    return { host, owner, repo, ref, path, fetchUrl, viewUrl: url.href, ...(rawRef ? { explicitRef: `${rawRef}${ref}` } : {}) };
   } catch {
     return null;
   }

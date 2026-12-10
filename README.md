@@ -11,8 +11,8 @@ A Discourse theme component for finding and embedding public openEHR archetypes 
 
 1. In Discourse, go to **Admin → Appearance → Components → Install → From a Git repository**. Enter `https://github.com/openEHR/discourse-openehr-artefact`.
 2. Attach **openEHR Artefact** to the theme you want to test. Use a non-default test theme if the forum is live.
-3. Open the composer's **Options** menu (also called **Extras**) and choose **Insert openEHR artefact**. Browse the CKM mirror or search for a repository, then filter its files. Alternatively, paste a public file URL. Pick the opening view and insert the wrap.
-4. Publish a test topic. Click **Load artefact**, then switch between **Tree**, **Mind map** and **Source**. Test both an archetype and a template. Remove the component from the theme to disable the viewer; posts keep the original source link.
+3. Open the composer's **Options** menu (also called **Extras**) and choose **Insert openEHR artefact**. Browse the CKM mirror or search for a repository, then filter its files. Alternatively, paste a public file URL. Choose **Pin to this revision** to replace a branch or tag with a commit link before inserting.
+4. Publish a test topic and click **Load artefact**. Switch between **Tree**, **Mind map** and **Source**, or choose **Open wider** to use the same viewer in a larger dialog without widening the topic. Remove the component from the theme to disable the viewer; posts keep the original source link.
 
 For subsequent updates, use **Check for updates** on the Git-installed component instead of reinstalling it. This retains the same component and its configuration. If you installed the trial ZIP, Discourse treats it as a separate local component: record its theme assignments and any settings or text overrides, install the Git version, and attach that version in its place. Keep the ZIP component detached until you have checked the replacement. Existing posts need no edits. For an offline trial only, build a zip with `s/package /tmp/openehr-artefact.zip`.
 
@@ -27,6 +27,8 @@ This is a first trial, not a clinical tool. The component formats model definiti
 ```
 
 Use `tree`, `mindmap` or `source`. Existing `view="table"` wraps still open Tree. Put the wrap on its own lines and include exactly one link. Commit links keep the root model revision stable for a discussion. Upstream dependency resolution can still fall back to the CKM mirror's current contents.
+
+Use **Find in artefact** to search Tree by name, node ID or path, even inside a folded branch. Use the link icon beside a node to copy a link back to that exact post, artefact and node. Readers select **Load linked node** before the browser makes a source request. If a mutable source changes or the wrap is replaced, the exact node link may no longer be available; use a pinned revision for citations.
 
 ## Source access and limits
 
