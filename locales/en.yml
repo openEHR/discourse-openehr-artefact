@@ -63,7 +63,7 @@ en:
       one: One dependency could not be loaded. Some details may be missing.
       other: "%{count} dependencies could not be loaded. Some details may be missing."
     export: Export
-    open_wider: Open wider
+    open_wider: Pop out
     view_group: Artefact views
     find: Search
     find_label: Search this artefact
