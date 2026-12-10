@@ -21,11 +21,12 @@
     margin-block: 0.65em;
   }
 
-  .openehr-picker__browse {
+  .openehr-picker__browse { overflow-wrap: anywhere; }
+
+  .openehr-picker__source {
     border-block-start: 1px solid var(--primary-low);
-    margin-block-start: 1.25em;
-    padding-block-start: 1em;
-    overflow-wrap: anywhere;
+    margin-block-start: 1em;
+    padding-block-start: 0.85em;
   }
 
   .openehr-picker__error {
@@ -129,6 +130,32 @@
     flex-wrap: wrap;
     gap: 0.4rem;
     margin-block: 0.75rem;
+  }
+
+  .openehr-artefact__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.9rem;
+    margin-block: 0.75rem 0;
+  }
+
+  .openehr-artefact__views {
+    display: inline-flex;
+    max-inline-size: 100%;
+    border: 1px solid var(--artefact-border);
+    border-radius: var(--d-button-border-radius, 0.25rem);
+
+    .btn {
+      min-inline-size: 0;
+      min-block-size: 2.5rem;
+      border-radius: 0;
+      white-space: normal;
+    }
+
+    .btn + .btn { border-inline-start: 1px solid var(--artefact-border); }
+    .btn:first-child { border-start-start-radius: inherit; border-end-start-radius: inherit; }
+    .btn:last-child { border-start-end-radius: inherit; border-end-end-radius: inherit; }
 
     button[aria-pressed="true"] {
       color: var(--secondary);
@@ -136,15 +163,33 @@
     }
   }
 
-  .openehr-artefact__exports {
-    position: relative;
+  .openehr-artefact__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
 
-    summary {
-      padding: 0.4em 0.65em;
-      border: 1px solid var(--artefact-border);
-      border-radius: 0.25rem;
-      cursor: pointer;
-      white-space: nowrap;
+    .btn { min-block-size: 2.5rem; }
+    .btn .d-icon { color: currentColor; }
+  }
+
+  .openehr-artefact__settings {
+    align-items: flex-start;
+
+    > .openehr-artefact__field { min-block-size: 2.5rem; }
+
+    > details.openehr-artefact__exports {
+      position: relative;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+
+      summary {
+        padding: 0.4em 0.65em;
+        border: 1px solid var(--artefact-border);
+        border-radius: 0.25rem;
+        cursor: pointer;
+        white-space: nowrap;
+      }
     }
   }
 
@@ -348,6 +393,15 @@
   .openehr-artefact__model-id { font-family: var(--d-font-family--monospace, monospace); font-size: 0.8em; }
 
   .openehr-artefact__constraints { padding-inline-start: 1.15em; }
+  code.openehr-artefact__technical-path,
+  code.openehr-artefact__technical-code {
+    font-size: 0.75em;
+    line-height: 1.45;
+    color: var(--primary-high);
+  }
+
+  code.openehr-artefact__technical-code { margin-inline-end: 0.25em; }
+
   .openehr-artefact__constraint-kind { color: color-mix(in srgb, var(--primary) 68%, var(--type-quantity)); }
   .openehr-artefact__comment { color: var(--primary-high); font-size: 0.9em; }
   .openehr-artefact__table p + .openehr-artefact__comment { margin-block-start: 0.4em; }
@@ -424,7 +478,7 @@
     .mm-badge { --family-ink: var(--type-cluster); font-weight: 600; }
     .mm-badge.slot, .mm-box[data-family="slot"] { --family-ink: var(--type-slot); border-style: dashed; }
     .mm-val { margin-inline-end: 0.3em; }
-    .mm-ccode { color: var(--primary-high); }
+    .mm-ccode { color: var(--primary-high); font-size: 0.8em; }
   }
 
   .openehr-artefact__map-tip {

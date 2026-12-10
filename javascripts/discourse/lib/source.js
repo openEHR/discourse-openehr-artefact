@@ -123,5 +123,7 @@ export function buildWrap(input, view) {
   }
   // Use an angle-bracket Markdown destination for filenames containing parentheses.
   const href = source.viewUrl.replace(/[<>]/g, encodeURIComponent);
-  return `\n\n[wrap=openehr-artefact view="${artefactView(view)}"]\n[openEHR artefact source](<${href}>)\n[/wrap]\n\n`;
+  const filename = source.path.split("/").at(-1);
+  const label = filename.replace(/[\\[\]*_`~<>&|]/g, "\\$&");
+  return `\n\n[wrap=openehr-artefact view="${artefactView(view)}"]\n[${label}](<${href}>)\n[/wrap]\n\n`;
 }

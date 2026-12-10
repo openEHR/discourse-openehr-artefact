@@ -1,6 +1,10 @@
 # SPDX-FileCopyrightText: 2026 openEHR contributors
 # SPDX-License-Identifier: Apache-2.0
 en:
+  theme_metadata:
+    settings:
+      auto_load_artefacts:
+        description: Load public artefacts automatically when they scroll into view in a topic. This sends requests from the reader’s browser to the source host. Off keeps loading opt-in.
   toolbar: Insert openEHR artefact
   views:
     tree: Tree
@@ -60,7 +64,9 @@ en:
       other: "%{count} dependencies could not be loaded. Some details may be missing."
     export: Export
     open_wider: Open wider
-    find: Find in artefact
+    view_group: Artefact views
+    find: Search
+    find_label: Search this artefact
     find_placeholder: Name, node ID or path
     close_find: Close search
     find_empty: No matching nodes.

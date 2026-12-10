@@ -31,8 +31,10 @@ export default {
           mapModule,
           {
             post: helper?.model,
+            autoLoad: settings.auto_load_artefacts,
             openWide: (model) => container.lookup("service:modal").show(WideArtefact, { model }),
             linkIcon: () => iconElement("link"),
+            searchIcon: () => iconElement("magnifying-glass"),
           }
         ),
         { id: "openehr-artefact" }

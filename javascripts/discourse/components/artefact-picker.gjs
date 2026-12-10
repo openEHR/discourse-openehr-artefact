@@ -204,36 +204,6 @@ export default class ArtefactPicker extends Component {
   <template>
     <DModal @title={{i18n (themePrefix "picker.title")}} @closeModal={{@closeModal}} class="openehr-picker">
       <:body>
-        <form id="openehr-picker-form" {{on "submit" this.insert}}>
-          <label class="openehr-picker__field">
-            <span>{{i18n (themePrefix "picker.url")}}</span>
-            <input type="url" value={{this.url}} maxlength="2048" {{on "input" this.changeUrl}} />
-          </label>
-          {{#if this.url}}
-            {{#unless this.validSource}}
-              <p class="openehr-picker__error" role="status">{{i18n (themePrefix "picker.url_error")}}</p>
-            {{/unless}}
-          {{/if}}
-          <div class="openehr-picker__actions">
-            <label class="openehr-picker__field">
-              <span>{{i18n (themePrefix "picker.initial_view")}}</span>
-              <select {{on "change" this.changeView}}>
-                {{#each this.views as |view|}}
-                  <option value={{view.id}} selected={{view.selected}}>{{view.label}}</option>
-                {{/each}}
-              </select>
-            </label>
-            {{#if this.validSource}}
-              {{#unless this.pinned}}
-                <button type="button" class="btn btn-default" disabled={{this.cannotPin}} {{on "click" this.pin}}>{{i18n (themePrefix "picker.pin")}}</button>
-              {{/unless}}
-              <span class="openehr-picker__pin-status" role="status">
-                {{#if this.pinned}}{{i18n (themePrefix "picker.pinned")}}{{else if this.pinning}}{{i18n (themePrefix "picker.pinning")}}{{else if this.pinError}}{{i18n (themePrefix "picker.pin_error")}}{{/if}}
-              </span>
-            {{/if}}
-          </div>
-        </form>
-
         <section class="openehr-picker__browse">
           <h3>{{i18n (themePrefix "picker.browse")}}</h3>
           <div class="openehr-picker__actions">
@@ -279,6 +249,36 @@ export default class ArtefactPicker extends Component {
             {{#if this.moreMatches}}<p>{{i18n (themePrefix "picker.more")}}</p>{{/if}}
           {{/if}}
         </section>
+
+        <form id="openehr-picker-form" class="openehr-picker__source" {{on "submit" this.insert}}>
+          <label class="openehr-picker__field">
+            <span>{{i18n (themePrefix "picker.url")}}</span>
+            <input type="url" value={{this.url}} maxlength="2048" {{on "input" this.changeUrl}} />
+          </label>
+          {{#if this.url}}
+            {{#unless this.validSource}}
+              <p class="openehr-picker__error" role="status">{{i18n (themePrefix "picker.url_error")}}</p>
+            {{/unless}}
+          {{/if}}
+          <div class="openehr-picker__actions">
+            <label class="openehr-picker__field">
+              <span>{{i18n (themePrefix "picker.initial_view")}}</span>
+              <select {{on "change" this.changeView}}>
+                {{#each this.views as |view|}}
+                  <option value={{view.id}} selected={{view.selected}}>{{view.label}}</option>
+                {{/each}}
+              </select>
+            </label>
+            {{#if this.validSource}}
+              {{#unless this.pinned}}
+                <button type="button" class="btn btn-default" disabled={{this.cannotPin}} {{on "click" this.pin}}>{{i18n (themePrefix "picker.pin")}}</button>
+              {{/unless}}
+              <span class="openehr-picker__pin-status" role="status">
+                {{#if this.pinned}}{{i18n (themePrefix "picker.pinned")}}{{else if this.pinning}}{{i18n (themePrefix "picker.pinning")}}{{else if this.pinError}}{{i18n (themePrefix "picker.pin_error")}}{{/if}}
+              </span>
+            {{/if}}
+          </div>
+        </form>
       </:body>
       <:footer>
         <button type="submit" form="openehr-picker-form" class="btn btn-primary" disabled={{this.cannotInsert}}>{{i18n (themePrefix "picker.insert")}}</button>
