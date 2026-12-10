@@ -201,6 +201,24 @@
     }
   }
 
+  details.openehr-artefact__display-options {
+    margin: 0;
+    padding: 0.35em 0.55em;
+    background: var(--primary-very-low);
+    border-radius: var(--d-border-radius, 0.25rem);
+
+    &[open] { flex-basis: 100%; }
+
+    summary { cursor: pointer; }
+  }
+
+  .openehr-artefact__display-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-block-start: 0.4rem;
+  }
+
   .openehr-artefact__export-actions {
     position: absolute;
     z-index: 2;
@@ -396,6 +414,8 @@
   }
 
   .openehr-artefact__badge[data-family="slot"] { border: 1px dashed var(--type-slot); }
+  a.openehr-artefact__binding { text-decoration: underline; }
+  .openehr-artefact__constraints .openehr-artefact__binding { margin-inline-start: 0.3em; }
 
   .openehr-artefact__occurrence,
   .openehr-artefact__model-id { font-family: var(--d-font-family--monospace, monospace); font-size: 0.8em; }

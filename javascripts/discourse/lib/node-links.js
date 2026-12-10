@@ -36,24 +36,44 @@ export function nodeLink(postUrl, origin, post, artefact, node) {
   } catch { return null; }
 }
 
-export function indexTree(tree) {
+export function indexTree(tree, idForNode) {
   const { rows, truncated } = visibleNodes(tree, new Set(), 20_000, false);
   const repeated = new Map();
   const byKey = new Map();
   const byId = new Map();
+  const byNode = new WeakMap();
   for (const row of rows) {
     const { node, key } = row;
+    const originalId = idForNode?.(node);
+    if (idForNode && !originalId) { continue; }
     const stablePath = [node.path, node.nodeId, node.archetypeId].some(Boolean);
     const keyHash = fingerprint(JSON.stringify(stablePath
       ? [node.path, node.nodeId, node.archetypeId, node.rmType, Boolean(node.group), Boolean(node.slotGroup)] : [key]));
     const count = repeated.get(keyHash) ?? 0;
     repeated.set(keyHash, count + 1);
-    row.id = keyHash + count.toString(36);
+    row.id = originalId ?? keyHash + count.toString(36);
     row.search = [node.label, node.nodeId, node.archetypeId, node.path, node.wtPath].filter(Boolean).join("\n").toLowerCase();
     byKey.set(key, row);
     byId.set(row.id, row);
+    byNode.set(node, row);
   }
-  return { rows, byKey, byId, truncated };
+  return { rows: [...byKey.values()], byKey, byId, byNode, truncated };
+}
+
+// Hide RM headings without changing the path, data or permalink of a visible node.
+export function treeWithoutRmGroups(tree, originalIndex) {
+  const originals = new WeakMap();
+  function project(node) {
+    const children = node.children?.flatMap((child) => child.group ? project(child).children ?? [] : [project(child)]);
+    if (!children?.length && !node.children?.length) { return node; }
+    const copy = { ...node, children };
+    originals.set(copy, node);
+    return copy;
+  }
+  const result = project(tree);
+  const index = indexTree(result, (node) => originalIndex.byNode.get(originals.get(node) ?? node)?.id);
+  index.truncated ||= originalIndex.truncated;
+  return { tree: result, index };
 }
 
 export function searchTree(index, query, limit = 12) {
