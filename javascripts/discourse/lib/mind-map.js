@@ -83,11 +83,11 @@ export function renderMindMap(tree, meta, state, t, loadModule) {
     refit = false;
     return markmap?.rescale(factor);
   };
-  const controls = element("div", "openehr-artefact__controls",
+  const controls = [
     button(t("fit_map"), fit),
     button(t("zoom_out"), () => zoom(0.8)),
     button(t("zoom_in"), () => zoom(1.25))
-  );
+  ];
   const copy = button(t("copy_markdown"), async () => {
     try {
       await navigator.clipboard.writeText(toMarkdown(tree, meta));
@@ -222,9 +222,10 @@ export function renderMindMap(tree, meta, state, t, loadModule) {
       event.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     }
   });
-  const body = element("div", null, controls, details, map, limited);
+  const body = element("div", null, details, map, limited);
   return {
     body,
+    controls,
     actions: [copy, download],
     async mount() {
       status.textContent = t("map_loading");

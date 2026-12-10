@@ -33,11 +33,18 @@ test("rejects non-file and non-public-host URLs", () => {
 });
 
 test("wrap uses Discourse block syntax, a durable link and an allowlisted initial view", () => {
-  assert.equal(buildWrap(github, "mindmap"), `\n\n[wrap=openehr-artefact view="mindmap"]\n[openEHR artefact source](<${github}>)\n[/wrap]\n\n`);
+  assert.equal(buildWrap(github, "mindmap"), `\n\n[wrap=openehr-artefact view="mindmap"]\n[Example (2026).json](<${github}>)\n[/wrap]\n\n`);
   assert.equal(buildWrap(github, "unknown"), null);
   assert.equal(buildWrap(github, "table"), buildWrap(github, "tree"));
   assert.equal(repoFileUrl({ host: "codeberg", owner: "org", repo: "sample", ref: "main" }, "Templates/A [B].opt"),
     "https://codeberg.org/org/sample/src/branch/main/Templates/A%20%5BB%5D.opt");
+});
+
+test("wrap labels use the decoded basename and escape Markdown characters", () => {
+  const ehds = "https://github.com/freshehr/EHDS/blob/main/local/EHDS%20Allergies%20and%20Intolerances.t.json";
+  assert.ok(buildWrap(ehds, "tree").includes(`[EHDS Allergies and Intolerances.t.json](<${ehds}>)`));
+  const special = "https://github.com/org/model/blob/main/data/A_%5BB%5D_%60test%60%20%26copy%3B.adl";
+  assert.ok(buildWrap(special, "tree").includes(`[A\\_\\[B\\]\\_\\\`test\\\` \\&copy;.adl](<${special}>)`));
 });
 
 test("public requests are bounded, omit credentials and cannot redirect", async (t) => {

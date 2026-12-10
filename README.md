@@ -22,17 +22,20 @@ This is a first trial, not a clinical tool. The component formats model definiti
 
 ```bbcode
 [wrap=openehr-artefact view="tree"]
-[openEHR artefact source](<https://github.com/openEHR/CKM-mirror/blob/master/local/archetypes/entry/observation/openEHR-EHR-OBSERVATION.blood_pressure.v2.adl>)
+[openEHR-EHR-OBSERVATION.blood\_pressure.v2.adl](<https://github.com/openEHR/CKM-mirror/blob/master/local/archetypes/entry/observation/openEHR-EHR-OBSERVATION.blood_pressure.v2.adl>)
 [/wrap]
 ```
 
 Use `tree`, `mindmap` or `source`. Existing `view="table"` wraps still open Tree. Put the wrap on its own lines and include exactly one link. Commit links keep the root model revision stable for a discussion. Upstream dependency resolution can still fall back to the CKM mirror's current contents.
 
-Use **Find in artefact** to search Tree by name, node ID or path, even inside a folded branch. Use the link icon beside a node to copy a link back to that exact post, artefact and node. Readers select **Load linked node** before the browser makes a source request. If a mutable source changes or the wrap is replaced, the exact node link may no longer be available; use a pinned revision for citations.
+The composer uses the filename for the link label, including its extension. You can edit the label without affecting the viewer. Existing posts keep their saved labels.
+
+Use **Search** to find a node in Tree by name, node ID or path, even inside a folded branch. Use the link icon beside a node to copy a link back to that exact post, artefact and node. Readers select **Load linked node** before the browser makes a source request. If a mutable source changes or the wrap is replaced, the exact node link may no longer be available; use a pinned revision for citations.
 
 ## Source access and limits
 
-- The parser and viewer ship with the theme. Searches and reads still need public HTTPS access to GitHub (`api.github.com` and `raw.githubusercontent.com`), GitLab (`gitlab.com`) or Codeberg (`codeberg.org`). Opening a post does not trigger these reads; they start on **Load artefact**, or when an author explicitly browses or searches. No forum credentials, server-side proxy or API tokens are used. Custom forum CSPs must permit these connections if they restrict `connect-src`.
+- The theme serves the parser on first load (about 389 KiB gzipped) and Markmap when a mind map is opened (about 38 KiB gzipped). Repository files, including template dependencies, are separate requests.
+- Searches and file reads need public HTTPS access to GitHub (`api.github.com` and `raw.githubusercontent.com`), GitLab (`gitlab.com`) or Codeberg (`codeberg.org`). By default, opening a post makes no source request until the reader chooses **Load artefact**. An administrator can enable the `auto_load_artefacts` component setting to load embeds as they enter the viewport in an open topic. Quoted embeds, composer previews and node permalink targets still need an explicit click. No forum credentials, server-side proxy or API tokens are used. Custom forum CSPs must permit these connections if they restrict `connect-src`.
 - The picker discovers repositories tagged `openehr-content` or `openehr-knowledge-resources`, in addition to the CKM shortcut. It reads the first page per host/topic and filters the chosen repository by filename and path. General `.json` files are shown as candidates because Web Templates have no unique extension. Repository search is subject to upstream rate limits and CORS. Direct links are a fallback.
 - The Explorer parser handles ADL 1.4/2, `.t.json`, `.oet`, `.opt` and Web Templates. Some templates need related archetypes from their repository or the CKM mirror. Missing dependencies can limit the rendered result. Use a tag without slashes or a commit SHA for ambiguous branch links. Private, redirecting and non-allowlisted sources are unsupported.
 - Tree uses colour-coded data type, slot and terminology badges, and **About this artefact** shows the model's own descriptive metadata. Download a template or specialised archetype with its available dependencies as a ZIP.

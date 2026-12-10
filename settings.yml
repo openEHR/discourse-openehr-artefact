@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 openEHR contributors
+# SPDX-License-Identifier: Apache-2.0
+auto_load_artefacts:
+  type: bool
+  default: false

@@ -9,4 +9,4 @@ if [[ -e $output ]]; then
   exit 2
 fi
 cd "$(dirname "$0")/.."
-exec zip -q -r "$output" about.json assets common javascripts locales LICENSE LICENSES NOTICE.md vendor-licenses
+exec zip -q -r "$output" about.json settings.yml assets common javascripts locales LICENSE LICENSES NOTICE.md vendor-licenses
