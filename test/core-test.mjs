@@ -82,12 +82,20 @@ test("catalogue keeps partial results and lists only candidate artefact files", 
 
 test("vendored parser loads a Web Template without reaching a second service", async (t) => {
   const text = JSON.stringify({ templateId: "Synthetic test template", defaultLanguage: "en", languages: ["en"], tree: {
-    id: "test", name: "Test template", rmType: "COMPOSITION", min: 1, max: 1, children: [{ id: "item", name: "Test item", rmType: "DV_TEXT", min: 0, max: 1, aqlPath: "/item" }],
+    id: "test", name: "Test template", rmType: "COMPOSITION", min: 1, max: 1, children: [
+      { id: "item", name: "Test item", rmType: "DV_TEXT", min: 0, max: -1, aqlPath: "/item[at0001]" },
+      { id: "language", name: "Language", rmType: "CODE_PHRASE", inContext: true, aqlPath: "/language" },
+    ],
   } });
   const fetch = t.mock.method(globalThis, "fetch", async () => new Response(text));
   const loaded = await loadArtefact(github, undefined, () => import("../assets/ehrtslib-core-0.21.0.js"));
   assert.equal(loaded.kind, "wt");
   assert.equal(loaded.document.view("en").tree.label, "Test template");
+  const [item] = loaded.document.view("en").tree.children;
+  assert.equal(item.path, "/item[at0001]");
+  assert.equal(item.wtPath, "test/item:0");
+  assert.equal(loaded.document.view("en").tree.children.length, 1);
+  assert.equal(loaded.document.view("en", { showContext: true }).tree.children[1].path, "/language");
   assert.equal(loaded.files[0].text, text);
   assert.equal(fetch.mock.callCount(), 1);
 });

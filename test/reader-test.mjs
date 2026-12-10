@@ -3,10 +3,40 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ancestorsOf, fingerprint, indexTree, nodeLink, parseNodeLink, rowsForTree, searchTree } from "../javascripts/discourse/lib/node-links.js";
+import { ancestorsOf, fingerprint, indexTree, nodeLink, parseNodeLink, rowsForTree, searchTree, treeWithoutRmGroups } from "../javascripts/discourse/lib/node-links.js";
 import { isPinned, pinRevision } from "../javascripts/discourse/lib/revisions.js";
 import { sourceFromUrl } from "../javascripts/discourse/lib/source.js";
 import { metadataLinks } from "../javascripts/discourse/lib/metadata-links.js";
+import { bindingHref } from "../javascripts/discourse/lib/terminology-links.js";
+import { parseBinding } from "../javascripts/discourse/vendor/explorer/model.js";
+
+test("hiding RM headings keeps their contents, slot groups and node link IDs", () => {
+  const leaf = { label: "Leaf", path: "/data/items[at0001]", nodeId: "at0001", wtPath: "test/leaf" };
+  const group = { label: "data", group: true, path: "/data", children: [{ ...leaf }, { ...leaf }] };
+  const slot = { label: "Slot", slotGroup: { count: 2 }, children: [{ label: "Filler without paths" }] };
+  const tree = { children: [group, slot, { group: true }] };
+  const original = indexTree(tree);
+  const projected = treeWithoutRmGroups(tree, original);
+  assert.deepEqual(projected.tree.children.map((x) => x.label), ["Leaf", "Leaf", "Slot"]);
+  assert.equal(searchTree(projected.index, "test/leaf").matches.length, 2);
+  for (const row of projected.index.rows) {
+    assert.equal(original.byId.get(row.id).node.label, row.node.label);
+  }
+  assert.equal(projected.index.byId.has(original.byNode.get(group).id), false);
+  assert.equal(tree.children[0], group);
+});
+
+test("terminology links use the source code and safe registry destinations", () => {
+  // The public CKM blood-pressure archetype binds Systolic to this SCTID.
+  assert.equal(bindingHref(parseBinding("SNOMED-CT", "[SNOMED-CT(2003)::271649006]")), "https://snomed.info/id/271649006");
+  assert.equal(bindingHref(parseBinding("LOINC", "http://loinc.org/8480-6")), "https://loinc.org/8480-6/");
+  assert.equal(bindingHref({ terminology: "LOINC", code: "8480-6", url: "https://example.test/other" }), "https://loinc.org/8480-6/");
+  assert.equal(bindingHref({ terminology: "Other", url: "https://example.test/term/1" }), "https://example.test/term/1");
+  for (const url of ["javascript:void(0)", "http://example.test/term/1", "https://user@example.test/term/1"]) {
+    assert.equal(bindingHref({ terminology: "Other", url }), null);
+  }
+  assert.equal(bindingHref({ terminology: "SNOMED-CT", code: "not-a-code" }), null);
+});
 
 test("finds nodes by translated label, node ID and path independently of folding", () => {
   const child = { label: "Systolic", path: "/data[at0001]/items[at0004]", nodeId: "at0004" };

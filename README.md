@@ -32,6 +32,8 @@ The composer uses the filename for the link label, including its extension. You 
 
 Use **Search** to find a node in Tree by name, node ID or path, even inside a folded branch. Use the link icon beside a node to copy a link back to that exact post, artefact and node. Readers select **Load linked node** before the browser makes a source request. If a mutable source changes or the wrap is replaced, the exact node link may no longer be available; use a pinned revision for citations.
 
+In Tree, turn on **Technical paths and codes** to choose **AQL** or **FLAT** paths. For archetypes and `.oet` templates, FLAT paths are derived from the model and may differ from a deployed template. **Display options** lets you hide RM group headings without hiding their contents, or show RM context fields for `.t.json`, `.opt` and Web Templates. The options apply to Tree and Mind map. Terminology bindings link out when a supported destination is available; the viewer does not fetch terminology or change any binding.
+
 ## Source access and limits
 
 - The theme serves the parser on first load (about 389 KiB gzipped) and Markmap when a mind map is opened (about 38 KiB gzipped). Repository files, including template dependencies, are separate requests.

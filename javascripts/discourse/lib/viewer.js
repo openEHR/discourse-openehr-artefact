@@ -7,8 +7,9 @@ import { loadArtefact } from "./artefact.js";
 import { downloadBlob, fileArchive, fileName } from "./download.js";
 import { renderMindMap } from "./mind-map.js";
 import { metadataLinks } from "./metadata-links.js";
-import { ancestorsOf, fingerprint, indexTree, nodeLink, parseNodeLink, rowsForTree, searchTree } from "./node-links.js";
+import { ancestorsOf, fingerprint, indexTree, nodeLink, parseNodeLink, rowsForTree, searchTree, treeWithoutRmGroups } from "./node-links.js";
 import { VIEWS, artefactView, sourceFromUrl } from "./source.js";
+import { bindingHref } from "./terminology-links.js";
 import { button, element } from "./view-dom.js";
 import { loadWhenVisible } from "./visible-load.js";
 
@@ -18,8 +19,20 @@ function list(entries) {
   return entries.length ? element("ul", null, ...entries.map((v) => element("li", null, String(v)))) : null;
 }
 
-function bindingsOf(bindings) {
-  return (Array.isArray(bindings) ? bindings : []).map((binding) => [binding.terminology, binding.code].filter(Boolean).join(": ")).filter(Boolean);
+function bindingBadges(bindings, t) {
+  return (Array.isArray(bindings) ? bindings : []).flatMap((binding) => {
+    const label = binding.code ? [binding.terminology, binding.code].filter(Boolean).join(": ") : binding.label;
+    if (!label) { return []; }
+    const href = bindingHref(binding);
+    if (!href) { return [badge(label, "coded", binding.title)]; }
+    const link = element("a", "openehr-artefact__badge openehr-artefact__binding", label);
+    link.dataset.family = "coded";
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-description", t("new_tab"));
+    return [link];
+  });
 }
 
 function badge(label, family, title) {
@@ -48,7 +61,7 @@ function constraintsOf(node, technical, t) {
       values.push(element("li", null,
         code.value === undefined ? null : badge(String(code.value), "coded"),
         technical && code.code ? element("code", "openehr-artefact__technical-code", code.code) : null,
-        code.text, ...bindingsOf(code.bindings).map((binding) => badge(binding, "coded"))));
+        code.text, ...bindingBadges(code.bindings, t)));
     }
     for (const detail of dt.details ?? []) {
       if (typeof detail === "string") {
@@ -132,12 +145,13 @@ function dataTable(tree, index, state, t, { redraw, copyNode, linkIcon, showFull
       item.append(element("div", "openehr-artefact__badges", ...meta));
     }
     if (node.archetypeId) { item.append(element("small", "openehr-artefact__model-id", node.archetypeId)); }
-    if (state.technical && node.path) {
-      item.append(element("code", "openehr-artefact__technical-path", node.path));
+    const path = state.pathStyle === "flat" ? node.wtPath : node.path;
+    if (state.technical && path) {
+      item.append(element("code", "openehr-artefact__technical-path", path));
     }
-    const bindings = bindingsOf(node.bindings);
+    const bindings = bindingBadges(node.bindings, t);
     if (bindings.length) {
-      item.append(element("div", "openehr-artefact__badges", ...bindings.map((binding) => badge(binding, "coded"))));
+      item.append(element("div", "openehr-artefact__badges", ...bindings));
     }
     const description = node.description && !/^(\*|@ internal @)$/.test(String(node.description).trim()) && node.description !== node.label ? node.description : null;
     const label = element("th", null, item);
@@ -191,7 +205,8 @@ function treeSearch(index, state, t, choose, close) {
     hits.replaceChildren(...matches.map(({ node, id }) => {
       const hit = button(node.label ?? node.nodeId, () => choose(id));
       hit.className = "btn btn-flat";
-      if (node.path || node.nodeId) { hit.append(element("small", null, node.path || node.nodeId)); }
+      const path = state.technical && state.pathStyle === "flat" ? node.wtPath : node.path;
+      if (path || node.nodeId) { hit.append(element("small", null, path || node.nodeId)); }
       return element("li", null, hit);
     }));
   }
@@ -216,6 +231,15 @@ function select(label, options, value, change, key) {
   control.dataset.focus = key;
   control.addEventListener("change", (event) => change(event.target.value));
   return element("label", "openehr-artefact__field", label, control);
+}
+
+function checkbox(label, checked, change, key) {
+  const control = element("input");
+  control.type = "checkbox";
+  control.checked = checked;
+  control.dataset.focus = key;
+  control.addEventListener("change", () => change(control.checked));
+  return element("label", "openehr-artefact__field", control, label);
 }
 
 function markExternalLink(link, icon, description) {
@@ -316,6 +340,8 @@ function mountViewer(panel, url, defaultView, translate, t, parserModule, mapMod
   let controller;
   let loaded;
   let viewResult;
+  let canonicalIndex;
+  let displayTree;
   let mapViewport;
   let index;
   let widePending = false;
@@ -330,6 +356,10 @@ function mountViewer(panel, url, defaultView, translate, t, parserModule, mapMod
     view: artefactView(defaultView),
     tableFolded: new Set(),
     technical: false,
+    pathStyle: "aql",
+    showGroups: true,
+    showContext: false,
+    displayOptionsOpen: false,
     mapDetailsOpen: false,
     mapOptions: { occurrences: true, types: true, archetype_ids: true, values: true },
     file: 0,
@@ -344,7 +374,43 @@ function mountViewer(panel, url, defaultView, translate, t, parserModule, mapMod
     return target?.post === postId && target.artefact === artefact ? target.node : null;
   }
 
+  function supportsContext() {
+    return ["t.json", "opt", "wt"].includes(loaded.kind);
+  }
+
+  function updatePresentation() {
+    const folded = [...state.tableFolded].map((key) => index?.byKey.get(key)?.id);
+    ({ tree: displayTree, index } = state.showGroups
+      ? { tree: viewResult.tree, index: canonicalIndex }
+      : treeWithoutRmGroups(viewResult.tree, canonicalIndex));
+    state.tableFolded = new Set(folded.map((id) => index.byId.get(id)?.key).filter(Boolean));
+  }
+
+  function setResult(result, resultIndex = indexTree(result.tree)) {
+    viewResult = result;
+    canonicalIndex = resultIndex;
+    updatePresentation();
+  }
+
+  function readView(language, showContext) {
+    const result = loaded.document.view(language, { showContext });
+    if (!result.tree) { throw new Error("Artefact has no tree"); }
+    return result;
+  }
+
   function selectNode(id) {
+    if (!canonicalIndex.byId.has(id) && !state.showContext && supportsContext()) {
+      const result = readView(viewResult.language, true);
+      const resultIndex = indexTree(result.tree);
+      if (resultIndex.byId.has(id)) {
+        state.showContext = true;
+        setResult(result, resultIndex);
+      }
+    }
+    if (!index.byId.has(id) && canonicalIndex.byId.has(id)) {
+      state.showGroups = true;
+      updatePresentation();
+    }
     const selected = index.byId.get(id);
     state.view = "tree";
     state.node = selected ? id : null;
@@ -355,8 +421,10 @@ function mountViewer(panel, url, defaultView, translate, t, parserModule, mapMod
   }
 
   function reveal(id) {
-    selectNode(id);
-    render(state.node ? "selected-node" : "tree");
+    try {
+      selectNode(id);
+      render(state.node ? "selected-node" : "tree");
+    } catch { failure(); }
   }
 
   if (postUrl) {
@@ -400,15 +468,18 @@ function mountViewer(panel, url, defaultView, translate, t, parserModule, mapMod
   }
 
   function render(focus) {
+    state.displayOptionsOpen = panel.querySelector(".openehr-artefact__display-options")?.open ?? state.displayOptionsOpen;
     mapViewport?.destroy();
     mapViewport = null;
-    const tree = viewResult.tree;
+    const tree = displayTree;
     const title = element("h3", null, tree.label);
     title.tabIndex = -1;
     title.dataset.focus = "title";
     const identity = [viewResult.meta?.archetypeId, viewResult.meta?.lifecycle, viewResult.detectedVersion].filter(Boolean).join(" · ");
     const description = tree.description && tree.description !== tree.label ? tree.description : viewResult.meta?.purpose;
     const overview = element("div", "openehr-artefact__heading", title, identity ? element("p", null, identity) : null, description ? element("p", null, description) : null);
+    const rootBindings = bindingBadges(tree.bindings, t);
+    if (rootBindings.length) { overview.append(element("div", "openehr-artefact__badges", ...rootBindings)); }
     const about = artefactDetails(viewResult.meta, tree, t);
     if (about) {
       about.open = Boolean(panel.querySelector(".openehr-artefact__about")?.open);
@@ -459,12 +530,8 @@ function mountViewer(panel, url, defaultView, translate, t, parserModule, mapMod
     if (Array.isArray(languages) && languages.length > 1) {
       settings.append(select(t("language"), languages.map((language) => ({ id: language, name: language })), viewResult.language, (language) => {
         try {
-          const next = loaded.document.view(language);
-          if (next.tree) {
-            viewResult = next;
-            index = indexTree(next.tree);
-            render("language");
-          }
+          setResult(readView(language, state.showContext));
+          render("language");
         } catch {
           failure();
         }
@@ -495,15 +562,33 @@ function mountViewer(panel, url, defaultView, translate, t, parserModule, mapMod
     const linkStatus = element("span", "openehr-artefact__link-status");
     linkStatus.setAttribute("role", "status");
     if (state.view !== "source") {
-      const technical = element("input");
-      technical.type = "checkbox";
-      technical.checked = state.technical;
-      technical.dataset.focus = "technical";
-      technical.addEventListener("change", () => {
-        state.technical = technical.checked;
+      viewControls.append(checkbox(t("technical"), state.technical, (checked) => {
+        state.technical = checked;
         render("technical");
-      });
-      viewControls.append(element("label", "openehr-artefact__field", technical, t("technical")));
+      }, "technical"));
+      if (state.view === "tree" && state.technical) {
+        const derived = ["archetype", "oet"].includes(loaded.kind);
+        viewControls.append(select(t("path_format"), [
+          { id: "aql", name: t("path_aql") }, { id: "flat", name: t(derived ? "path_flat_derived" : "path_flat") },
+        ], state.pathStyle, (value) => { state.pathStyle = value; render("path-format"); }, "path-format"));
+      }
+      const fields = supportsContext() ? checkbox(t("rm_fields"), state.showContext, (checked) => {
+        try {
+          const result = readView(viewResult.language, checked);
+          state.showContext = checked;
+          setResult(result);
+          render("rm-fields");
+        } catch { failure(); }
+      }, "rm-fields") : null;
+      const groups = checkbox(t("rm_groups"), state.showGroups, (checked) => {
+        state.showGroups = checked;
+        updatePresentation();
+        render("rm-groups");
+      }, "rm-groups");
+      const options = element("details", "openehr-artefact__display-options", element("summary", null, t("display_options")),
+        element("div", "openehr-artefact__display-fields", groups, fields));
+      options.open = state.displayOptionsOpen;
+      viewControls.append(options);
     }
     if (state.view === "tree") {
       if (state.findOpen) {
@@ -592,6 +677,7 @@ function mountViewer(panel, url, defaultView, translate, t, parserModule, mapMod
 
   function failure({ focus = true } = {}) {
     index = null;
+    canonicalIndex = null;
     mapViewport?.destroy();
     mapViewport = null;
     const message = element("p", null, t("error"));
@@ -616,11 +702,7 @@ function mountViewer(panel, url, defaultView, translate, t, parserModule, mapMod
       if (!active) {
         return;
       }
-      viewResult = loaded.document.view(navigator.language?.split("-")[0]);
-      if (!viewResult.tree) {
-        throw new Error("Artefact has no tree");
-      }
-      index = indexTree(viewResult.tree);
+      setResult(readView(navigator.language?.split("-")[0], state.showContext));
       const target = targetFromHash();
       if (target && !automatic) { reveal(target); }
       else { render(automatic ? undefined : "title"); }

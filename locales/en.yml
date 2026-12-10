@@ -64,6 +64,13 @@ en:
       other: "%{count} dependencies could not be loaded. Some details may be missing."
     export: Export
     open_wider: Pop out
+    display_options: Display options
+    path_format: Path format
+    path_aql: AQL
+    path_flat: FLAT (Web Template)
+    path_flat_derived: FLAT (derived)
+    rm_groups: RM groups
+    rm_fields: RM fields
     view_group: Artefact views
     find: Search
     find_label: Search this artefact
