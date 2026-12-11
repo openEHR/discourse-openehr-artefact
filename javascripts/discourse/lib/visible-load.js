@@ -7,6 +7,11 @@ const entries = new Map();
 let observer;
 let active = 0;
 
+export function shouldAutoLoad(mode, { autoLoad, allowAutoLoadPerEmbed } = {}) {
+  if (mode === "manual") { return false; }
+  return Boolean(autoLoad || (mode === "auto" && allowAutoLoadPerEmbed));
+}
+
 function drain() {
   if (document.hidden) { return; }
   for (const [element, entry] of entries) {

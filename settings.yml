@@ -3,3 +3,6 @@
 auto_load_artefacts:
   type: bool
   default: false
+allow_auto_load_per_embed:
+  type: bool
+  default: false

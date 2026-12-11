@@ -11,10 +11,12 @@ import { fn } from "@ember/helper";
 import { browseRepository, searchRepositories } from "../lib/catalogue";
 import { buildWrap, CKM, sourceFromUrl, VIEWS } from "../lib/source";
 import { isPinned, pinRevision } from "../lib/revisions";
+import { shouldAutoLoad } from "../lib/visible-load";
 
 export default class ArtefactPicker extends Component {
   @tracked url = "";
   @tracked view = "tree";
+  @tracked loadMode = "default";
   @tracked host = "github";
   @tracked filter = "";
   @tracked repositories = [];
@@ -66,6 +68,18 @@ export default class ArtefactPicker extends Component {
     return VIEWS.map((id) => ({ id, label: i18n(themePrefix(`views.${id}`)), selected: id === this.view }));
   }
 
+  get canChooseLoading() {
+    return shouldAutoLoad("auto", this.args.model.loadingPolicy);
+  }
+
+  get loadingModes() {
+    return ["default", "auto", "manual"].map((id) => ({ id, label: i18n(themePrefix(`picker.load_${id}`)), selected: id === this.loadMode }));
+  }
+
+  get loadsAutomatically() {
+    return shouldAutoLoad(this.loadMode, this.args.model.loadingPolicy);
+  }
+
   @action changeHost(event) {
     this.host = event.target.value;
     this.clearResults();
@@ -73,6 +87,10 @@ export default class ArtefactPicker extends Component {
 
   @action changeView(event) {
     this.view = event.target.value;
+  }
+
+  @action changeLoadMode(event) {
+    this.loadMode = event.target.value;
   }
 
   @action changeFilter(event) {
@@ -186,7 +204,7 @@ export default class ArtefactPicker extends Component {
   @action insert(event) {
     event?.preventDefault();
     if (this.cannotInsert) { return; }
-    const wrap = buildWrap(this.url, this.view);
+    const wrap = buildWrap(this.url, this.view, this.loadMode);
     if (wrap) {
       this.args.model.toolbarEvent.addText(wrap);
       this.args.closeModal();
@@ -278,6 +296,19 @@ export default class ArtefactPicker extends Component {
               </span>
             {{/if}}
           </div>
+          {{#if this.canChooseLoading}}
+            <label class="openehr-picker__field">
+              <span>{{i18n (themePrefix "picker.loading_mode")}}</span>
+              <select {{on "change" this.changeLoadMode}}>
+                {{#each this.loadingModes as |mode|}}
+                  <option value={{mode.id}} selected={{mode.selected}}>{{mode.label}}</option>
+                {{/each}}
+              </select>
+            </label>
+            {{#if this.loadsAutomatically}}
+              <p class="openehr-picker__loading-note" role="status">{{i18n (themePrefix "picker.load_privacy")}}</p>
+            {{/if}}
+          {{/if}}
         </form>
       </:body>
       <:footer>

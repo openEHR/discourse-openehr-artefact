@@ -3,7 +3,20 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadWhenVisible } from "../javascripts/discourse/lib/visible-load.js";
+import { loadWhenVisible, shouldAutoLoad } from "../javascripts/discourse/lib/visible-load.js";
+
+test("embed loading choices respect the forum's automatic-loading policy", () => {
+  for (const autoLoad of [false, true]) {
+    for (const allowAutoLoadPerEmbed of [false, true]) {
+      const policy = { autoLoad, allowAutoLoadPerEmbed };
+      assert.equal(shouldAutoLoad(undefined, policy), autoLoad);
+      assert.equal(shouldAutoLoad("unknown", policy), autoLoad);
+      assert.equal(shouldAutoLoad("manual", policy), false);
+      assert.equal(shouldAutoLoad("auto", policy), autoLoad || allowAutoLoadPerEmbed);
+    }
+  }
+  assert.equal(shouldAutoLoad("auto"), false);
+});
 
 test("auto-loading waits for visibility, limits concurrent loads and ignores discarded panels", async (t) => {
   let report;

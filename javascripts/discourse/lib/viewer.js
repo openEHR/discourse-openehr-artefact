@@ -11,7 +11,7 @@ import { ancestorsOf, fingerprint, indexTree, nodeLink, parseNodeLink, rowsForTr
 import { VIEWS, artefactView, sourceFromUrl } from "./source.js";
 import { bindingHref } from "./terminology-links.js";
 import { button, element } from "./view-dom.js";
-import { loadWhenVisible } from "./visible-load.js";
+import { loadWhenVisible, shouldAutoLoad } from "./visible-load.js";
 
 const decorated = new WeakSet();
 
@@ -324,7 +324,8 @@ export function decorateArtefacts(cooked, translate, parserModule, externalIcon,
       const post = wrap.closest("blockquote, aside.quote") ? null : options.post;
       cleanups.push(mountViewer(panel, source.viewUrl, wrap.dataset.view, translate, t, parserModule, mapModule, {
         post, artefact: sourceKey + occurrence.toString(36), openWide: options.openWide,
-        linkIcon: options.linkIcon, searchIcon: options.searchIcon, autoLoad: options.autoLoad,
+        linkIcon: options.linkIcon, searchIcon: options.searchIcon,
+        autoLoad: shouldAutoLoad(wrap.dataset.load, options.loadingPolicy),
       }));
     } else {
       panel.append(element("p", null, t("invalid")));

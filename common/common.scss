@@ -33,6 +33,12 @@
     color: var(--danger);
   }
 
+  .openehr-picker__loading-note {
+    color: var(--primary-high);
+    font-size: 0.9em;
+    margin-block: 0.35em 0;
+  }
+
   .openehr-picker__results {
     list-style: none;
     padding: 0;
