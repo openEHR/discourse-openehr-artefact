@@ -47,6 +47,15 @@ test("wrap labels use the decoded basename and escape Markdown characters", () =
   assert.ok(buildWrap(special, "tree").includes(`[A\\_\\[B\\]\\_\\\`test\\\` \\&copy;.adl](<${special}>)`));
 });
 
+test("wrap only adds a loading attribute for explicit supported choices", () => {
+  const inherited = buildWrap(github, "tree");
+  assert.equal(buildWrap(github, "tree", "default"), inherited);
+  assert.equal(buildWrap(github, "tree", 'auto" extra="invalid'), inherited);
+  for (const mode of ["auto", "manual"]) {
+    assert.equal(buildWrap(github, "tree", mode), inherited.replace('view="tree"]', `view="tree" load="${mode}"]`));
+  }
+});
+
 test("public requests are bounded, omit credentials and cannot redirect", async (t) => {
   assert.throws(() => publicFetch("https://github.com/o/r"), TypeError);
   assert.throws(() => publicFetch("https://gitlab.com/users/sign_in"), TypeError);

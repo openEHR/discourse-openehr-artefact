@@ -116,7 +116,7 @@ export function repoFileUrl({ host, owner, repo, ref }, path) {
   return sourceFromUrl(url)?.viewUrl;
 }
 
-export function buildWrap(input, view) {
+export function buildWrap(input, view, loadMode) {
   const source = sourceFromUrl(input);
   if (!source || (!VIEWS.includes(view) && view !== "table")) {
     return null;
@@ -125,5 +125,6 @@ export function buildWrap(input, view) {
   const href = source.viewUrl.replace(/[<>]/g, encodeURIComponent);
   const filename = source.path.split("/").at(-1);
   const label = filename.replace(/[\\[\]*_`~<>&|]/g, "\\$&");
-  return `\n\n[wrap=openehr-artefact view="${artefactView(view)}"]\n[${label}](<${href}>)\n[/wrap]\n\n`;
+  const load = loadMode === "auto" || loadMode === "manual" ? ` load="${loadMode}"` : "";
+  return `\n\n[wrap=openehr-artefact view="${artefactView(view)}"${load}]\n[${label}](<${href}>)\n[/wrap]\n\n`;
 }

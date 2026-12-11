@@ -14,12 +14,16 @@ export default {
   initialize(container) {
     const parserModule = () => import(settings.theme_uploads_local.ehrtslib_core);
     const mapModule = () => import(settings.theme_uploads_local.markmap);
+    const loadingPolicy = {
+      autoLoad: settings.auto_load_artefacts,
+      allowAutoLoadPerEmbed: settings.allow_auto_load_per_embed,
+    };
     withPluginApi((api) => {
       api.addComposerToolbarPopupMenuOption({
         label: themePrefix("toolbar"),
         icon: "file",
         action(toolbarEvent) {
-          container.lookup("service:modal").show(ArtefactPicker, { model: { toolbarEvent } });
+          container.lookup("service:modal").show(ArtefactPicker, { model: { toolbarEvent, loadingPolicy } });
         },
       });
       api.decorateCookedElement(
@@ -31,7 +35,7 @@ export default {
           mapModule,
           {
             post: helper?.model,
-            autoLoad: settings.auto_load_artefacts,
+            loadingPolicy,
             openWide: (model) => container.lookup("service:modal").show(WideArtefact, { model }),
             linkIcon: () => iconElement("link"),
             searchIcon: () => iconElement("magnifying-glass"),

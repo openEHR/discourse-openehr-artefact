@@ -34,10 +34,18 @@ Use **Search** to find a node in Tree by name, node ID or path, even inside a fo
 
 In Tree, turn on **Technical paths and codes** to choose **AQL** or **FLAT** paths. For archetypes and `.oet` templates, FLAT paths are derived from the model and may differ from a deployed template. **Display options** lets you hide RM group headings without hiding their contents, or show RM context fields for `.t.json`, `.opt` and Web Templates. The options apply to Tree and Mind map. Terminology bindings link out when a supported destination is available; the viewer does not fetch terminology or change any binding.
 
+## Loading embeds
+
+Embeds wait for **Load artefact** by default. To allow automatic loading for selected embeds only, enable `allow_auto_load_per_embed` in the component settings. To make automatic loading the forum default, enable `auto_load_artefacts` instead.
+
+When either setting is on, the composer's **When to load** menu offers **Use forum default**, **Automatically when visible**, and **On click**. In Markdown, `load="auto"` opts in where allowed, `load="manual"` always waits for a click, and an omitted attribute follows the forum default. Existing embeds keep following the forum default. Quotes, composer previews and linked nodes still wait for a click.
+
+Automatic loading contacts the public source host from the reader's browser when the embed enters view. The host can see the reader's IP address. Leave both settings off to require a click for all embeds.
+
 ## Source access and limits
 
 - The theme serves the parser on first load (about 389 KiB gzipped) and Markmap when a mind map is opened (about 38 KiB gzipped). Repository files, including template dependencies, are separate requests.
-- Searches and file reads need public HTTPS access to GitHub (`api.github.com` and `raw.githubusercontent.com`), GitLab (`gitlab.com`) or Codeberg (`codeberg.org`). By default, opening a post makes no source request until the reader chooses **Load artefact**. An administrator can enable the `auto_load_artefacts` component setting to load embeds as they enter the viewport in an open topic. Quoted embeds, composer previews and node permalink targets still need an explicit click. No forum credentials, server-side proxy or API tokens are used. Custom forum CSPs must permit these connections if they restrict `connect-src`.
+- Searches and file reads need public HTTPS access to GitHub (`api.github.com` and `raw.githubusercontent.com`), GitLab (`gitlab.com`) or Codeberg (`codeberg.org`). No forum credentials, server-side proxy or API tokens are used. Custom forum CSPs must permit these connections if they restrict `connect-src`.
 - The picker discovers repositories tagged `openehr-content` or `openehr-knowledge-resources`, in addition to the CKM shortcut. It reads the first page per host/topic and filters the chosen repository by filename and path. General `.json` files are shown as candidates because Web Templates have no unique extension. Repository search is subject to upstream rate limits and CORS. Direct links are a fallback.
 - The Explorer parser handles ADL 1.4/2, `.t.json`, `.oet`, `.opt` and Web Templates. Some templates need related archetypes from their repository or the CKM mirror. Missing dependencies can limit the rendered result. Use a tag without slashes or a commit SHA for ambiguous branch links. Private, redirecting and non-allowlisted sources are unsupported.
 - Tree uses colour-coded data type, slot and terminology badges, and **About this artefact** shows the model's own descriptive metadata. Download a template or specialised archetype with its available dependencies as a ZIP.

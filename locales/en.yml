@@ -4,7 +4,9 @@ en:
   theme_metadata:
     settings:
       auto_load_artefacts:
-        description: Load public artefacts automatically when they scroll into view in a topic. This sends requests from the reader’s browser to the source host. Off keeps loading opt-in.
+        description: Load public artefacts automatically when they enter the viewport in a topic, unless the author chooses click to load. This sends requests from the reader’s browser to the source host.
+      allow_auto_load_per_embed:
+        description: Let authors choose automatic loading for individual embeds even when click to load is the forum default. The reader’s browser contacts the source host when the embed enters view.
   toolbar: Insert openEHR artefact
   views:
     tree: Tree
@@ -15,6 +17,11 @@ en:
     url: Public artefact file URL
     url_error: Enter a file link from GitHub, GitLab, or Codeberg.
     initial_view: Initial view
+    loading_mode: When to load
+    load_default: Use forum default
+    load_auto: Automatically when visible
+    load_manual: On click
+    load_privacy: Automatic loading contacts the source host from the reader’s browser.
     browse: Find a file in a public repository
     host: Source host
     search: Find repositories
